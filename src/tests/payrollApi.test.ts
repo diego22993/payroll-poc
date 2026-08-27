@@ -4,6 +4,12 @@ import app from "../expressApp";
 
 describe("Payroll API Integration Tests", () => {
   it("responde 200 y calcula el payroll correctamente", async () => {
+    await allureMetadata({
+      epic: "Payroll Core",
+      feature: "HTTP API Endpoint",
+      story: "Calculate Payroll Success Flow",
+      severity: "critical",
+    });
     const res = await request(app)
       .post("/api/payroll/calculate")
       .send({ grossSalary: 1000, preTaxDeduction: 200 });

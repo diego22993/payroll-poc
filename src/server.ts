@@ -1,4 +1,4 @@
-import { app } from './expressApp';
+import app from "./expressApp";
 
 const PORT = process.env.PORT || 3000;
 

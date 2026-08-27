@@ -54,3 +54,11 @@ Thumbs.db
 # TypeScript / Vite Temporary Files
 *.tmp
 *.bak
+
+# SQLite Database files
+*.db
+*.db-journal
+
+# Allure Reports & Results
+allure-results/
+allure-report/

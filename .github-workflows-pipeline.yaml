@@ -1,0 +1,97 @@
+name: CI/CD Pipeline - Payroll POC
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  # -------------------------------------------------------------
+  # STAGE 1: BUILD, TEST & ALLURE REPORT
+  # -------------------------------------------------------------
+  test-and-report:
+    name: 🧪 Run Tests & Generate Allure
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Tests (Unit, API, E2E)
+        run: npm run test
+        env:
+          NODE_ENV: test
+
+      - name: Generate Allure Report
+        if: always()
+        run: npm run report:generate
+
+      - name: Upload Allure Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 7
+
+  # -------------------------------------------------------------
+  # STAGE 2: DEPLOY TO DEV (Automático al hacer push a 'develop')
+  # -------------------------------------------------------------
+  deploy-dev:
+    name: 🚀 Deploy to DEV
+    needs: test-and-report
+    if: github.ref == 'refs/heads/develop'
+    environment: development
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Deploy Strategy (DEV)
+        run: echo "Desplegando en el ambiente de Desarrollo (DEV)..."
+        # Aquí agregás tus comandos de despliegue (ej. Vercel, Render, AWS S3, Docker, etc.)
+
+  # -------------------------------------------------------------
+  # STAGE 3: DEPLOY TO QA (Automático en Pull Requests a 'main')
+  # -------------------------------------------------------------
+  deploy-qa:
+    name: 🧪 Deploy to QA
+    needs: test-and-report
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    environment: qa
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Deploy Strategy (QA)
+        run: echo "Desplegando en el ambiente de QA para validación..."
+
+  # -------------------------------------------------------------
+  # STAGE 4: DEPLOY TO PROD (Requiere Merge a 'main' + Aprobación)
+  # -------------------------------------------------------------
+  deploy-prod:
+    name: 🏢 Deploy to PROD
+    needs: test-and-report
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Deploy Strategy (PROD)
+        run: echo "Desplegando a Producción (PROD)..."
